@@ -45,5 +45,6 @@
   {"corpus":"shachain","target":"shachain","cxxflags":"-DLDK -DLND -DCLIGHTNING -DECLAIR -DLIGHTNING_KMP -DCUSTOM_MUTATOR_SHACHAIN","asan_options":"detect_leaks=0:detect_container_overflow=0","setup_java":"true"},
   {"corpus":"coinbase_bip34","target":"coinbase_bip34","cxxflags":"-DBITCOIN_CORE -DLIBBITCOIN_SYSTEM","asan_options":"detect_leaks=0:detect_container_overflow=0"},
   {"corpus":"deserialize_bolt12_invoice_clean","target":"deserialize_bolt12_invoice","cxxflags":"-DLDK -DCLIGHTNING -DECLAIR -DLIGHTNING_KMP -DCUSTOM_MUTATOR_BOLT12_INVOICE","asan_options":"detect_leaks=0:detect_container_overflow=0","setup_java":"true"},
-  {"corpus":"silentpayments_scan_outputs","target":"silentpayments_scan_outputs","cxxflags":"-DBITCOIN_CORE -DBDK_SP -DSPDK -DSECP256K1","asan_options":"detect_leaks=0:detect_container_overflow=0"}
+  {"corpus":"silentpayments_scan_outputs","target":"silentpayments_scan_outputs","cxxflags":"-DBITCOIN_CORE -DBDK_SP -DSPDK -DSECP256K1","asan_options":"detect_leaks=0:detect_container_overflow=0"},
+  {"corpus":"addrv2","target":"addrv2","cxxflags":"-DBITCOIN_CORE -DRUST_BITCOIN -DBTCD","asan_options":"detect_leaks=0:detect_container_overflow=0"}
 ]
