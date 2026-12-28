@@ -112,7 +112,6 @@ jobs:
           -DSPDK \
           -DBTCD \
           -DNBITCOIN \
-          -DEMBIT \
           -DPYBITCOINKERNEL \
           -DBITCOINKERNEL \
           -DBTC_VERIFIED \
@@ -193,7 +192,7 @@ jobs:
           echo 'scikit-build-core<0.10' > "$RUNNER_TEMP/build-constraints.txt"
           export PIP_CONSTRAINT="$RUNNER_TEMP/build-constraints.txt"        # pip < 26
           export PIP_BUILD_CONSTRAINT="$RUNNER_TEMP/build-constraints.txt"  # pip >= 26
-          for module in embit pycoin pyhdwallet electrum pybitcoinkernel; do
+          for module in pycoin pyhdwallet electrum pybitcoinkernel; do
             if [[ " ${{ matrix.test.cxxflags }} " == *" -D${module^^} "* ]]; then
               # py-bitcoinkernel builds Bitcoin Core's kernel, which finds Boost
               # through CMake; the runner's Boost 1.86 isn't on CMake's path.
