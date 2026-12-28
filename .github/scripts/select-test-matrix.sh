@@ -11,6 +11,8 @@ FULL_MATRIX="$(jq -c . "$MATRIX_FILE")"
 select_all() {
   echo "Using the full test matrix" >&2
   echo "matrix=$FULL_MATRIX"
+  # An empty value makes the build job compile every module.
+  echo "cxxflags="
   exit 0
 }
 
@@ -52,5 +54,9 @@ FILTERED_MATRIX="$(
     "$MATRIX_FILE"
 )"
 
+# The build job only needs the module flags of the selected tests.
+SELECTED_FLAGS="$(jq -r '[.[].cxxflags | split(" ")[]] | unique | join(" ")' <<< "$FILTERED_MATRIX")"
+
 echo "Selected corpora: $(jq -r 'join(",")' <<< "$SELECTED_JSON")" >&2
 echo "matrix=$FILTERED_MATRIX"
+echo "cxxflags=$SELECTED_FLAGS"

@@ -7,6 +7,7 @@ jobs:
     runs-on: ubuntu-26.04
     outputs:
       matrix: ${{ steps.select.outputs.matrix }}
+      cxxflags: ${{ steps.select.outputs.cxxflags }}
 
     steps:
       - name: Checkout repo
@@ -22,6 +23,7 @@ jobs:
         run: ./.github/scripts/select-test-matrix.sh "$BASE_SHA" "$HEAD_SHA" >> "$GITHUB_OUTPUT"
 
   build:
+    needs: select-tests
     runs-on: ubuntu-26.04
     strategy:
       fail-fast: false
@@ -69,6 +71,7 @@ jobs:
           sudo apt-get install -y lowdown libsodium-dev libboost-all-dev npm nodejs quickjs libquickjs autoconf automake libtool pkg-config
 
       - name: Install Boost 1.86 (libbitcoin-system requires >= 1.86)
+        if: needs.select-tests.outputs.cxxflags == '' || contains(needs.select-tests.outputs.cxxflags, '-DLIBBITCOIN_SYSTEM')
         uses: ./.github/actions/setup-boost-186
 
       - name: Install elan and patchelf (btc-verified)
@@ -97,8 +100,10 @@ jobs:
       - name: Build Modules
         timeout-minutes: 40
         working-directory: bitcoinfuzz
+        env:
+          SELECTED_FLAGS: ${{ needs.select-tests.outputs.cxxflags }}
         run: |
-          CXXFLAGS="-DBITCOIN_CORE \
+          ALL_FLAGS="-DBITCOIN_CORE \
           -DRUST_BITCOIN \
           -DBITCOIN_RS \
           -DRUSTBITCOINKERNEL \
@@ -135,9 +140,16 @@ jobs:
           -DPYCOIN \
           -DPYHDWALLET \
           -DELECTRUM \
-          -DLIBBITCOIN_SYSTEM" \
-          ONLY_MODULES=1 \
-          ./scripts/auto_build.py
+          -DLIBBITCOIN_SYSTEM"
+          # Build only the modules the selected tests use. No selection means all.
+          CXXFLAGS=""
+          for flag in $ALL_FLAGS; do
+            if [[ -z "$SELECTED_FLAGS" || " $SELECTED_FLAGS " == *" $flag "* ]]; then
+              CXXFLAGS="$CXXFLAGS $flag"
+            fi
+          done
+          export CXXFLAGS
+          ONLY_MODULES=1 ./scripts/auto_build.py
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v7
@@ -171,6 +183,7 @@ jobs:
       - uses: ./.github/actions/setup-test-env
         with:
           bitcoinfuzz-ref: ${{ needs.build.outputs.bitcoinfuzz-sha }}
+          install-boost: ${{ contains(matrix.test.cxxflags, '-DLIBBITCOIN_SYSTEM') }}
 
       - name: Pre-build step
         if: matrix.test.pre_build != ''

@@ -4,6 +4,10 @@ inputs:
   bitcoinfuzz-ref:
     description: bitcoinfuzz commit SHA the build job compiled
     required: true
+  install-boost:
+    description: Install Boost 1.86, which only the libbitcoin-system targets need
+    required: false
+    default: "true"
 runs:
   using: "composite"
   steps:
@@ -27,4 +31,5 @@ runs:
         sudo apt-get install -y lowdown libsodium-dev
 
     - name: Install Boost 1.86 (required for libbitcoin-system targets)
+      if: inputs.install-boost == 'true'
       uses: ./.github/actions/setup-boost-186
